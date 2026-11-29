@@ -17,6 +17,7 @@ Compiled document: `mort3/manuscript/late death v3 - additional analyses v1.1 23
 | 10c | mort3-10c-rr-period-analysis.do | table_period_2010_2022.docx | person-time 2010-2022 only ("contemporary") |
 | 10d | mort3-10d-rr-sensitivity.do | table_sensitivity.docx | truncate 2019, exclude embarkations (vitstat==1), exclude unknown cause, ICD era |
 | 11a-b | mort3-11a-rr-lel-stpm2.R, 11b .do | table_lel.docx, fig_lel_bydiag.png, fig_le_bydecade.png, lel_model_checks.txt | flexible parametric relative survival (rstpm2, attained-age timescale, delayed entry, bhazard = E&W rates, proportional excess hazards; a time-dependent cancer-type effect did not converge), remaining LE/LEL conditional on age 20/30/40/50, 500 MVN draws for CIs, 2022 period expected rates, extrapolated to age 100. Table C: cancer type x decade interaction model (AIC 65756 vs 65969), LEL for survivors diagnosed 1990-2006 and 1980-89; every cell extrapolated beyond the oldest observed age (flag E) |
+| 11e | mort3-11e-rr-lel-period.R | table_lel_period.csv, lel_period_checks.txt | period (Brenner-type) LEL: same model form (rcs log age 5 df + type + sex, no decade) fitted to follow-up in 2013-2022 only (29,702 survivors, 1,614 deaths, SMR 3.97); LEL at 20 = 9.2 (7.9-9.9), at 50 = 5.6; model-implied deaths by age match observed. Higher than the cohort 7.6 because the excess now seen at ages 40-60 (survivors treated 1960s-80s) exceeds what the proportional decade model projects for recent cohorts |
 | 11c-d | mort3-11c-rr-mortality-age-gap.do, 11d .do | table_mortality_age_gap.docx, fig_mortality_age_gap.png | smoothed survivor rate by age vs 2022 E&W rates: equivalent population age |
 | 12a-b | mort3-12a-rr-lyl-bycause.R, 12b .do | table_lyl_bycause.docx, fig_lyl_bycause.png | lillies (Andersen decomposition): life years lost before age 80 by cause, bootstrap CIs |
 | 13a | mort3-13a-rr-multiple-cause.do | table_multiple_cause.docx, fig_multiple_cause.png | any-mention vs underlying cause; contributory causes only exist from 1993 (n=4,097 deaths) |
@@ -28,6 +29,7 @@ Compiled document: `mort3/manuscript/late death v3 - additional analyses v1.1 23
 Quote 11a for "years of life lost" and 12a for "of which x years to SPN, y to recurrence...".
 
 ## Caveats to carry into the text
+- CANCER TYPE CODING: the R scripts (11a, 11e, 12a) assume the 11-group coding of mort3-01b-rrhb-gencodcats.do (AML within leukaemia). The user's mort3-01b-rr-gencodcats.do (run 11 Nov 2026) writes 12 groups (AML = 2, other = 12) to the same x-mort3-prepforstset.dta. 11a and 11e now detect this and merge AML back into leukaemia; 12a does not yet (rerunning it on the 12-group file would mislabel types and drop "other").
 - Era models: adjusting for attained age reverses the crude trend; excess mortality from causes other than recurrence is ~1.3x higher
   (SPN ~1.7x) in later decades than <1970 (more intensive chemotherapy era / closer to diagnosis). Decade and time since diagnosis
   are near-collinear at ages 40+.

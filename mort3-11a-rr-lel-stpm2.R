@@ -70,6 +70,15 @@ DECLAB  <- c("1900"="<1970","1970"="1970-79","1980"="1980-89","1990"="1990-99","
 d <- as.data.table(read_dta(file.path(temp, "x-mort3-prepforstset.dta")))
 d <- d[, .(indexno, sex = as.integer(sex), diag = as.integer(diag), decdxcat = as.integer(decdxcat),
            dob, doe, dox, event = as.integer(!is.na(allcauses) & allcauses == 1))]
+
+# Cancer type coding guard: the analysis file is produced by either mort3-01b-rrhb-gencodcats.do
+# (11 groups, AML within leukaemia: the coding used for all LEL/LYL tables) or by
+# mort3-01b-rr-gencodcats.do (12 groups, AML separate as code 2, other = 12). Harmonise to 11 groups.
+if (max(d$diag, na.rm = TRUE) == 12) {
+  note("Analysis file has 12 cancer type codes (AML separate): merging AML into leukaemia and recoding to the 11-group scheme")
+  d[, diag := ifelse(diag == 2L, 1L, ifelse(diag >= 3L, diag - 1L, diag))]
+}
+stopifnot(all(d$diag %in% 1:11))
 d[, age0 := as.numeric(doe - dob) / 365.25]
 d[, age1 := as.numeric(dox - dob) / 365.25]
 stopifnot(all(d$age1 > d$age0))
