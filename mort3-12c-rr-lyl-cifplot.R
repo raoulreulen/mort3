@@ -132,13 +132,18 @@ g2 <- plot_cif(curves %>% filter(group %in% diag_lab) %>% mutate(group = factor(
 ggsave(file.path(output, "fig_lyl_cif_bydiag.png"), g2, width = 12, height = 7.5, dpi = 300, bg = "white")
 cat("Done.\n")
 
+# ---- stacking order for the flipped views: causes ranked by overall years lost, largest at the top
+#      (position_stack(reverse = TRUE) draws the first level at the bottom, so levels run smallest -> largest)
+stack_lv <- areas %>% filter(group == "Overall") %>% arrange(lyl) %>% pull(state) %>% as.character()
+cat("Stack order, bottom to top:", paste(stack_lv, collapse = " < "), "\n")
+
 # ---- alternative view for the by-type panel: cumulative mortality stacked from zero (bands grow
 #      from the baseline, so the y axis need only run to the highest cumulative mortality), panels
 #      ordered by total years lost, population cumulative mortality as the dashed line
 tot <- areas %>% group_by(group) %>% summarise(lyl = sum(lyl), .groups = "drop") %>% filter(group %in% diag_lab) %>% arrange(desc(lyl))
 ord <- tot$group
 cv2 <- curves %>% filter(group %in% diag_lab, state != "Alive", age <= age_cut) %>%
-  mutate(group = factor(group, levels = ord), state = factor(state, levels = cause_levels[-1]))
+  mutate(group = factor(group, levels = ord), state = factor(state, levels = stack_lv))
 pp2 <- pops %>% filter(group %in% diag_lab) %>% mutate(group = as.character(group)) %>%
   inner_join(cuts %>% select(group, age_cut), by = "group") %>% filter(age <= age_cut) %>% mutate(group = factor(group, levels = ord))
 lab2 <- tot %>% mutate(group = factor(group, levels = ord), txt = sprintf("%.1f years lost", lyl))
@@ -157,7 +162,7 @@ g3 <- ggplot() +
   theme(panel.border = element_rect(fill = NA, colour = "grey40"), panel.grid.minor = element_blank(),
         panel.grid.major = element_line(colour = "grey92"), legend.position = "right",
         strip.text = element_text(face = "bold", hjust = 0), panel.spacing = unit(1, "lines")) +
-  guides(fill = guide_legend(order = 1), linetype = guide_legend(order = 2))
+  guides(fill = guide_legend(order = 1, reverse = TRUE), linetype = guide_legend(order = 2))
 ggsave(file.path(output, "fig_lyl_cif_bydiag_v2.png"), g3, width = 12, height = 7.5, dpi = 300, bg = "white")
 cat("Alternative by-type view saved (y axis to", ymax, "%).\n")
 
@@ -177,11 +182,11 @@ plot_cum <- function(cv, pp, lab, ncol, base, ymax) {
     theme(panel.border = element_rect(fill = NA, colour = "grey40"), panel.grid.minor = element_blank(),
           panel.grid.major = element_line(colour = "grey92"), legend.position = "right",
           strip.text = element_text(face = "bold", hjust = 0), panel.spacing = unit(1, "lines")) +
-    guides(fill = guide_legend(order = 1), linetype = guide_legend(order = 2))
+    guides(fill = guide_legend(order = 1, reverse = TRUE), linetype = guide_legend(order = 2))
 }
 gA <- c("Overall", "Men", "Women")
 cvA <- curves %>% filter(group %in% gA, state != "Alive", age <= age_cut) %>%
-  mutate(group = factor(group, levels = gA), state = factor(state, levels = cause_levels[-1]))
+  mutate(group = factor(group, levels = gA), state = factor(state, levels = stack_lv))
 ppA <- pops %>% filter(group %in% gA) %>% mutate(group = as.character(group)) %>%
   inner_join(cuts %>% select(group, age_cut), by = "group") %>% filter(age <= age_cut) %>% mutate(group = factor(group, levels = gA))
 popA <- pops %>% filter(group %in% gA) %>% group_by(group) %>% summarise(pop_lyl = TAU - A0 - (sum(p) * 0.1 - 0.05 * 2), .groups = "drop")
