@@ -3,13 +3,13 @@
  rebuilt from the CSVs in long format (one row per stratum and age) + figures.
  Inputs : $output/table_lel.csv, table_lel_bysex.csv, table_lel_bydecade.csv,
           table_lel_1990plus.csv, table_lyl_bycause.csv, fig_*.png
- Output : $od/manuscript/late death v3 - life expectancy v1.4 <date>.docx
+ Output : $od/manuscript/late death v3 - life expectancy v1.5 <date>.docx
  RCR (Claude-assisted) 29 Nov 2026
 ==============================================================================*/
 do "/Users/raoulreulen/Documents/GitHub/mort3/mort3-00c-rr-setwd-mac.do"
 
 local date : display %tdDDMonCCYY date("`c(current_date)'", "DMY")
-local outfile "$od/manuscript/late death v3 - life expectancy v1.4 `date'.docx"
+local outfile "$od/manuscript/late death v3 - life expectancy v1.5 `date'.docx"
 
 *-------------------------------------------------------------------------------
 * helper: nice stratum labels and sort order
@@ -190,7 +190,7 @@ putdocx paragraph, style(Heading2)
 putdocx text ("Where the years go")
 putdocx paragraph
 putdocx text ("Before age 80, survivors alive at 20 lost 12.8 years of life (12.4 to 13.3) against 4.4 years for the general population, an excess of 8.4 years (8.0 to 8.8). Subsequent primary neoplasms accounted for the largest share, 4.4 years (4.2 to 4.7), followed by recurrence or progression of the original cancer, 2.6 years (2.4 to 2.8), and circulatory disease, 2.3 years (2.1 to 2.5); respiratory disease, external causes and infection together accounted for 1.6 years and all other causes for 1.9 (")
-putdocx text ("Tables 4 and 5, Figure 4"), bold
+putdocx text ("Tables 4 and 5, Figures 4 and 5"), bold
 putdocx text ("). The balance shifted with age. Years lost to recurrence fell from 2.6 at age 20 to 0.6 at age 50, whereas years lost to subsequent neoplasms (2.9 at 50) and circulatory disease (1.7 at 50) declined much less, so that from age 30 onwards subsequent neoplasms were the largest single source of lost life. Men and women lost the same total, but men lost more years to circulatory disease (2.6 vs 2.0) and external causes (0.9 vs 0.4). By cancer type, survivors of central nervous system tumours lost 18 years before 80, split between recurrence and subsequent neoplasms, and survivors of heritable retinoblastoma lost 18 years, almost all to subsequent neoplasms. Among survivors diagnosed in the 1990s and 2000s the years lost before 60 were less than half those of earlier decades, with recurrence the only component that fell appreciably.")
 
 *---- methods (user edits of v1.2 carried over; comments addressed)
@@ -342,13 +342,19 @@ local cap1 "Figure 1. Loss in expectation of life from age 20 by childhood cance
 local cap2 "Figure 2. Loss in expectation of life from age 20 by childhood cancer type, survivors diagnosed 1990-2006 (filled) compared with all eras (hollow)"
 local cap3 "Figure 3. Remaining years of life from age 20 for survivors and the general population, by decade of diagnosis"
 local cap4 "Figure 4. Life years lost before age 80 from age 20, decomposed by cause of death: overall, by cancer type, and (before age 60) by decade of diagnosis"
+local cap5 "Figure 5. Survival from age 20 and cumulative incidence of death by cause, stacked, for 5-year survivors alive at age 20: (A) all survivors, men and women; (B) by childhood cancer type. The area of each coloured band between age 20 and 80 is the number of years lost to that cause (Table 5); the dashed line is the survival of the general population of England and Wales (2022 period rates) with the same sex mix, so the area between it and the survivors' curve is the excess years lost (Table 4). Aalen-Johansen estimates with delayed entry; each curve is drawn only while at least 25 survivors remain at risk."
 local i = 1
-foreach f in fig_lel_bydiag fig_lel_bydiag_1990plus fig_le_bydecade fig_lyl_bycause {
+foreach f in fig_lel_bydiag fig_lel_bydiag_1990plus fig_le_bydecade fig_lyl_bycause fig_lyl_cif_age20 {
 	putdocx paragraph, style(Heading2)
 	putdocx text ("`cap`i''")
 	putdocx paragraph, halign(center)
-	putdocx image "$output/`f'.png", width(9.2in)
-	if `i'<4 putdocx pagebreak
+	if `i'==5 {
+		putdocx image "$output/fig_lyl_cif_age20.png", width(9.2in)
+		putdocx paragraph, halign(center)
+		putdocx image "$output/fig_lyl_cif_bydiag.png", width(8.4in)
+	}
+	else putdocx image "$output/`f'.png", width(9.2in)
+	if `i'<5 putdocx pagebreak
 	local ++i
 }
 putdocx save "`outfile'", replace
