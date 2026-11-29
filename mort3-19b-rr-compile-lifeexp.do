@@ -342,16 +342,16 @@ local cap1 "Figure 1. Loss in expectation of life from age 20 by childhood cance
 local cap2 "Figure 2. Loss in expectation of life from age 20 by childhood cancer type, survivors diagnosed 1990-2006 (filled) compared with all eras (hollow)"
 local cap3 "Figure 3. Remaining years of life from age 20 for survivors and the general population, by decade of diagnosis"
 local cap4 "Figure 4. Life years lost before age 80 from age 20, decomposed by cause of death: overall, by cancer type, and (before age 60) by decade of diagnosis"
-local cap5 "Figure 5. Survival from age 20 and cumulative incidence of death by cause, stacked, for 5-year survivors alive at age 20: (A) all survivors, men and women; (B) by childhood cancer type. The area of each coloured band between age 20 and 80 is the number of years lost to that cause (Table 5); the dashed line is the survival of the general population of England and Wales (2022 period rates) with the same sex mix, so the area between it and the survivors' curve is the excess years lost (Table 4). Aalen-Johansen estimates with delayed entry; each curve is drawn only while at least 25 survivors remain at risk."
+local cap5 "Figure 5. Cumulative mortality from age 20 by cause of death, stacked, for 5-year survivors alive at age 20: (A) all survivors, men and women; (B) by childhood cancer type, ordered by years lost. The area of each coloured band between age 20 and 80 is the number of years lost to that cause (Table 5); the dashed line is the cumulative mortality of the general population of England and Wales (2022 period rates) with the same sex mix, so the area between the top of the stack and the line is the excess years lost (Table 4). Aalen-Johansen estimates with delayed entry; each curve is drawn only while at least 25 survivors remain at risk."
 local i = 1
 foreach f in fig_lel_bydiag fig_lel_bydiag_1990plus fig_le_bydecade fig_lyl_bycause fig_lyl_cif_age20 {
 	putdocx paragraph, style(Heading2)
 	putdocx text ("`cap`i''")
 	putdocx paragraph, halign(center)
 	if `i'==5 {
-		putdocx image "$output/fig_lyl_cif_age20.png", width(9.2in)
+		putdocx image "$output/fig_lyl_cif_age20_v2.png", width(9.2in)
 		putdocx paragraph, halign(center)
-		putdocx image "$output/fig_lyl_cif_bydiag.png", width(8.4in)
+		putdocx image "$output/fig_lyl_cif_bydiag_v2.png", width(8.4in)
 	}
 	else putdocx image "$output/`f'.png", width(9.2in)
 	if `i'<5 putdocx pagebreak

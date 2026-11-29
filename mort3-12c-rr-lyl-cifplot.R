@@ -131,3 +131,64 @@ g2 <- plot_cif(curves %>% filter(group %in% diag_lab) %>% mutate(group = factor(
                pops %>% filter(group %in% diag_lab) %>% mutate(group = factor(group, levels = diag_lab)), ncol = 4, base = 10)
 ggsave(file.path(output, "fig_lyl_cif_bydiag.png"), g2, width = 12, height = 7.5, dpi = 300, bg = "white")
 cat("Done.\n")
+
+# ---- alternative view for the by-type panel: cumulative mortality stacked from zero (bands grow
+#      from the baseline, so the y axis need only run to the highest cumulative mortality), panels
+#      ordered by total years lost, population cumulative mortality as the dashed line
+tot <- areas %>% group_by(group) %>% summarise(lyl = sum(lyl), .groups = "drop") %>% filter(group %in% diag_lab) %>% arrange(desc(lyl))
+ord <- tot$group
+cv2 <- curves %>% filter(group %in% diag_lab, state != "Alive", age <= age_cut) %>%
+  mutate(group = factor(group, levels = ord), state = factor(state, levels = cause_levels[-1]))
+pp2 <- pops %>% filter(group %in% diag_lab) %>% mutate(group = as.character(group)) %>%
+  inner_join(cuts %>% select(group, age_cut), by = "group") %>% filter(age <= age_cut) %>% mutate(group = factor(group, levels = ord))
+lab2 <- tot %>% mutate(group = factor(group, levels = ord), txt = sprintf("%.1f years lost", lyl))
+ymax <- 5 * ceiling(100 * max(cv2 %>% group_by(group, age) %>% summarise(s = sum(p), .groups = "drop") %>% pull(s)) / 5)
+g3 <- ggplot() +
+  geom_area(data = cv2, aes(x = age, y = 100 * p, fill = state), colour = "grey25", linewidth = 0.15, position = position_stack(reverse = TRUE)) +
+  geom_line(data = pp2, aes(x = age, y = 100 * (1 - p), linetype = "General population (England and Wales 2022)"), colour = "black", linewidth = 0.6) +
+  geom_text(data = lab2, aes(x = 21, y = ymax - 2, label = txt), hjust = 0, vjust = 1, size = 3) +
+  scale_fill_manual(values = cols[-1], name = NULL) +
+  scale_linetype_manual(values = "22", name = NULL) +
+  scale_x_continuous(breaks = seq(A0, TAU, 10), limits = c(A0, TAU), expand = c(0, 0)) +
+  scale_y_continuous(limits = c(0, ymax), expand = c(0, 0)) +
+  labs(x = "Attained age (years)", y = "Cumulative mortality from age 20 (%)") +
+  facet_wrap(~ group, ncol = 4) +
+  theme_minimal(base_size = 10) +
+  theme(panel.border = element_rect(fill = NA, colour = "grey40"), panel.grid.minor = element_blank(),
+        panel.grid.major = element_line(colour = "grey92"), legend.position = "right",
+        strip.text = element_text(face = "bold", hjust = 0), panel.spacing = unit(1, "lines")) +
+  guides(fill = guide_legend(order = 1), linetype = guide_legend(order = 2))
+ggsave(file.path(output, "fig_lyl_cif_bydiag_v2.png"), g3, width = 12, height = 7.5, dpi = 300, bg = "white")
+cat("Alternative by-type view saved (y axis to", ymax, "%).\n")
+
+# ---- flipped view for overall / men / women (same construction as the by-type panel)
+plot_cum <- function(cv, pp, lab, ncol, base, ymax) {
+  ggplot() +
+    geom_area(data = cv, aes(x = age, y = 100 * p, fill = state), colour = "grey25", linewidth = 0.15, position = position_stack(reverse = TRUE)) +
+    geom_line(data = pp, aes(x = age, y = 100 * (1 - p), linetype = "General population (England and Wales 2022)"), colour = "black", linewidth = 0.6) +
+    geom_text(data = lab, aes(x = 21, y = ymax - 2, label = txt), hjust = 0, vjust = 1, size = 3.2) +
+    scale_fill_manual(values = cols[-1], name = NULL) +
+    scale_linetype_manual(values = "22", name = NULL) +
+    scale_x_continuous(breaks = seq(A0, TAU, 10), limits = c(A0, TAU), expand = c(0, 0)) +
+    scale_y_continuous(limits = c(0, ymax), expand = c(0, 0)) +
+    labs(x = "Attained age (years)", y = "Cumulative mortality from age 20 (%)") +
+    facet_wrap(~ group, ncol = ncol) +
+    theme_minimal(base_size = base) +
+    theme(panel.border = element_rect(fill = NA, colour = "grey40"), panel.grid.minor = element_blank(),
+          panel.grid.major = element_line(colour = "grey92"), legend.position = "right",
+          strip.text = element_text(face = "bold", hjust = 0), panel.spacing = unit(1, "lines")) +
+    guides(fill = guide_legend(order = 1), linetype = guide_legend(order = 2))
+}
+gA <- c("Overall", "Men", "Women")
+cvA <- curves %>% filter(group %in% gA, state != "Alive", age <= age_cut) %>%
+  mutate(group = factor(group, levels = gA), state = factor(state, levels = cause_levels[-1]))
+ppA <- pops %>% filter(group %in% gA) %>% mutate(group = as.character(group)) %>%
+  inner_join(cuts %>% select(group, age_cut), by = "group") %>% filter(age <= age_cut) %>% mutate(group = factor(group, levels = gA))
+popA <- pops %>% filter(group %in% gA) %>% group_by(group) %>% summarise(pop_lyl = TAU - A0 - (sum(p) * 0.1 - 0.05 * 2), .groups = "drop")
+labA <- areas %>% filter(group %in% gA) %>% group_by(group) %>% summarise(lyl = sum(lyl), .groups = "drop") %>%
+  left_join(popA, by = "group") %>%
+  mutate(group = factor(group, levels = gA), txt = sprintf("%.1f years lost (general population %.1f)", lyl, pop_lyl))
+ymaxA <- 5 * ceiling(100 * max(cvA %>% group_by(group, age) %>% summarise(s = sum(p), .groups = "drop") %>% pull(s)) / 5)
+g4 <- plot_cum(cvA, ppA, labA, ncol = 3, base = 11, ymax = ymaxA)
+ggsave(file.path(output, "fig_lyl_cif_age20_v2.png"), g4, width = 11, height = 4.2, dpi = 300, bg = "white")
+cat("Flipped overall/sex view saved (y axis to", ymaxA, "%).\n")
