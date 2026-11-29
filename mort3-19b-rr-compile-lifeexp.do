@@ -1,15 +1,15 @@
 /*==============================================================================
- LIFE EXPECTANCY DOCUMENT: results text (portrait, page 1) + landscape tables
+ LIFE EXPECTANCY DOCUMENT: results text, plain-language summary and methods (portrait) + landscape tables
  rebuilt from the CSVs in long format (one row per stratum and age) + figures.
  Inputs : $output/table_lel.csv, table_lel_bysex.csv, table_lel_bydecade.csv,
           table_lel_1990plus.csv, table_lyl_bycause.csv, fig_*.png
- Output : $od/manuscript/late death v3 - life expectancy v1.1 <date>.docx
+ Output : $od/manuscript/late death v3 - life expectancy v1.2 <date>.docx
  RCR (Claude-assisted) 29 Nov 2026
 ==============================================================================*/
 do "/Users/raoulreulen/Documents/GitHub/mort3/mort3-00c-rr-setwd-mac.do"
 
 local date : display %tdDDMonCCYY date("`c(current_date)'", "DMY")
-local outfile "$od/manuscript/late death v3 - life expectancy v1.1 `date'.docx"
+local outfile "$od/manuscript/late death v3 - life expectancy v1.2 `date'.docx"
 
 *-------------------------------------------------------------------------------
 * helper: nice stratum labels and sort order
@@ -171,7 +171,7 @@ putdocx begin, font("Arial Narrow", 11) margin(left, 0.8in) margin(right, 0.8in)
 putdocx paragraph, style(Title)
 putdocx text ("Life expectancy and life years lost among five-year survivors of childhood cancer")
 putdocx paragraph
-putdocx text ("BCCSS, follow-up to 31 December 2022. Draft results text `date'. Tables and figures follow on later pages."), italic
+putdocx text ("BCCSS, follow-up to 31 December 2022. Draft results text, plain-language summary and methods, `date'. Tables and figures follow on later pages."), italic
 
 putdocx paragraph, style(Heading1)
 putdocx text ("Results")
@@ -194,6 +194,41 @@ putdocx paragraph
 putdocx text ("Before age 80, survivors alive at 20 lost 12.8 years of life (12.4 to 13.3) against 4.4 years for the general population, an excess of 8.4 years (8.0 to 8.8). Subsequent primary neoplasms accounted for the largest share, 4.4 years (4.2 to 4.7), followed by recurrence or progression of the original cancer, 2.6 years (2.4 to 2.8), and circulatory disease, 2.3 years (2.1 to 2.5); respiratory disease, external causes and infection together accounted for 1.6 years and all other causes for 1.9 (")
 putdocx text ("Tables D1 and D2, Figure 4"), bold
 putdocx text ("). The balance shifted with age. Years lost to recurrence fell from 2.6 at age 20 to 0.6 at age 50, whereas years lost to subsequent neoplasms (2.9 at 50) and circulatory disease (1.7 at 50) declined much less, so that from age 30 onwards subsequent neoplasms were the largest single source of lost life. Men and women lost the same total, but men lost more years to circulatory disease (2.6 vs 2.0) and external causes (0.9 vs 0.4). By cancer type, survivors of central nervous system tumours lost 18 years before 80, split between recurrence and subsequent neoplasms, and survivors of heritable retinoblastoma lost 18 years, almost all to subsequent neoplasms. Among survivors diagnosed in the 1990s and 2000s the years lost before 60 were less than half those of earlier decades, with recurrence the only component that fell appreciably.")
+
+*---- plain-language summary
+putdocx paragraph, style(Heading1)
+putdocx text ("What we did, in plain words")
+putdocx paragraph
+putdocx text ("We followed 34,488 people in Britain who had lived at least five years after a cancer diagnosed in childhood between 1940 and 2006, and recorded who died, when, and of what, up to the end of 2022. From these records we worked out how many more years a survivor could expect to live from a given age, and compared that with how many years a person of the same age and sex in England and Wales could expect today. The gap between the two is the number of years, on average, that a survivor loses because of the childhood cancer and its treatment. We then divided those lost years according to the cause of death responsible: the original cancer coming back, a new cancer, heart and circulatory disease, and so on. People treated in the 1990s and 2000s have not yet reached old age, so their figures for later life depend on the statistical model carrying forward the pattern seen so far. Those figures are projections rather than observations.")
+
+*---- methods
+putdocx paragraph, style(Heading1)
+putdocx text ("Methods")
+putdocx paragraph, style(Heading2)
+putdocx text ("Cohort and follow-up")
+putdocx paragraph
+putdocx text ("The British Childhood Cancer Survivor Study includes 34,488 people diagnosed with cancer before age 15 in Britain between 1940 and 2006 who survived at least five years. Survivors entered follow-up on the fifth anniversary of diagnosis and were followed through national death registration until death or 31 December 2022, whichever came first. The underlying cause of death on the death certificate was grouped as recurrence or progression of the original cancer, subsequent primary neoplasm, circulatory disease, respiratory disease, external causes, infection, and other or unknown causes.")
+putdocx paragraph, style(Heading2)
+putdocx text ("General population comparison")
+putdocx paragraph
+putdocx text ("All-cause mortality rates for England and Wales by sex, five-year age band and calendar year (1950 to 2024) supplied the expected hazard for the survival models. Expected remaining life expectancy, the comparator for the survivors, was taken from the 2022 period life table for England and Wales at single years of age up to 100, for the same sex and index age. Using a single recent calendar year means that both survivors and the general population are compared under the mortality conditions of 2022.")
+putdocx paragraph, style(Heading2)
+putdocx text ("Loss in expectation of life (Tables A to C, Figures 1 to 3)")
+putdocx paragraph
+putdocx text ("We fitted a flexible parametric relative survival model (Royston-Parmar) on the attained-age timescale, with delayed entry at the age of five-year survival and the England and Wales rate for each survivor's sex, age and calendar year as the expected hazard. The log cumulative excess hazard was modelled as a restricted cubic spline of log age with five degrees of freedom, with cancer type, sex and decade of diagnosis as covariates under proportional excess hazards. A model that let the effect of cancer type vary with age did not converge, so the proportional model was retained. For Table C a model with an interaction between cancer type and decade of diagnosis was used; it fitted better than the main-effects model (AIC 65,756 versus 65,969). Survivors' all-cause survival was obtained as the product of the expected survival and the modelled relative survival, and integrated from the index age (20, 30, 40 or 50) to age 100 to give remaining life expectancy. The loss in expectation of life is the difference between the general population and survivor values, and the percentage lost is this difference divided by the general population value. Estimates for all survivors, and for men and women, were standardised to the distribution of cancer type and decade of diagnosis among survivors under follow-up at the index age. Confidence intervals came from 500 draws of the model parameters from their estimated multivariate normal distribution, with the population rates treated as known. Where an estimate extends beyond the oldest age so far reached by survivors in that group, the tables give that age and the share of the expected life that lies beyond it.")
+putdocx paragraph, style(Heading2)
+putdocx text ("Life years lost by cause (Tables D1 and D2, Figure 4)")
+putdocx paragraph
+putdocx text ("To attribute the lost years to causes of death we used the decomposition of Andersen, implemented in the R package lillies. For survivors alive at the index age, the life years lost before an upper age (80 years; 60 years for decade of diagnosis, because later decades have not reached 80) equal the upper age minus the index age minus the area under the Kaplan-Meier survival curve, allowing for delayed entry. This total divides exactly into the area under each cause-specific cumulative incidence curve, giving the years lost to each cause. The same quantity for the general population was calculated from the 2022 England and Wales rates, weighted by the sex distribution of survivors alive at the index age, and the excess is the difference between the survivor and population totals. Confidence intervals came from 500 bootstrap resamples of the cohort. Where no survivor in a group was followed to the upper age the cumulative incidence was carried forward unchanged, which understates the years lost; these cells are marked with an asterisk.")
+putdocx paragraph, style(Heading2)
+putdocx text ("Two ways of counting lost years")
+putdocx paragraph
+putdocx text ("The two methods answer slightly different questions and therefore give different totals. The model in Tables A to C counts all years to age 100 and gives 7.6 years lost at age 20; the decomposition in Tables D1 and D2 counts only years before age 80 and gives 8.4. The first is quoted for life expectancy and the second for how the lost years divide between causes.")
+putdocx paragraph, style(Heading2)
+putdocx text ("Software")
+putdocx paragraph
+putdocx text ("Data preparation and tables were done in Stata 19; the relative survival models were fitted in R with the rstpm2 package and the cause decomposition with lillies.")
+
 
 *---- landscape section for tables
 putdocx sectionbreak, landscape margin(left, 0.6in) margin(right, 0.6in) margin(top, 0.7in) margin(bottom, 0.7in)
