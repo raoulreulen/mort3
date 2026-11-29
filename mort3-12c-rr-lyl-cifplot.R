@@ -97,8 +97,9 @@ print(areas %>% filter(group == "Overall") %>% mutate(lyl = round(lyl, 2)))
 cat("Population years lost before 80 from age 20 (overall mix):", round(TAU - A0 - (sum(pops$p[pops$group == "Overall"]) * 0.1 - 0.05 * 2), 2), "\n")
 
 # ---- plotting
-cols <- c("Alive" = "white", "Recurrence or progression" = "#8c2d2d", "Subsequent primary neoplasm" = "#e08214",
-          "Circulatory" = "#2c6fac", "Respiratory" = "#5aae9b", "External" = "#7b5ea7", "Infection" = "#7fbf5a", "Other causes" = "#b0b0b0")
+# Okabe-Ito palette, same cause-to-colour mapping as the bar chart (fig_lyl_bycause, mort3-12a)
+cols <- c("Alive" = "white", "Recurrence or progression" = "#E69F00", "Subsequent primary neoplasm" = "#56B4E9",
+          "Circulatory" = "#009E73", "Respiratory" = "#F0E442", "External" = "#0072B2", "Infection" = "#D55E00", "Other causes" = "#CC79A7")
 cuts <- curves %>% distinct(group, age_cut, max_obs, n_atrisk)
 cat("\nCurve drawn to age (fewer than", MINRISK, "at risk beyond):\n"); print(as.data.frame(cuts))
 plot_cif <- function(cv, pp, ncol = 3, base = 11) {
@@ -109,7 +110,7 @@ plot_cif <- function(cv, pp, ncol = 3, base = 11) {
   cv$group <- factor(as.character(cv$group), levels = lv)
   cv$state <- factor(cv$state, levels = rev(cause_levels))   # Alive drawn at the bottom
   ggplot() +
-    geom_area(data = cv, aes(x = age, y = 100 * p, fill = state), colour = NA, position = position_stack(reverse = FALSE)) +
+    geom_area(data = cv, aes(x = age, y = 100 * p, fill = state), colour = "grey25", linewidth = 0.15, position = position_stack(reverse = FALSE)) +
     geom_line(data = pp, aes(x = age, y = 100 * p, linetype = "General population (England and Wales 2022)"), colour = "black", linewidth = 0.6) +
     scale_fill_manual(values = cols, breaks = cause_levels, name = NULL) +
     scale_linetype_manual(values = "22", name = NULL) +
