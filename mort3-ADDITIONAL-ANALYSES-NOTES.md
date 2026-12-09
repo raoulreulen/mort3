@@ -38,3 +38,11 @@ Quote 11a for "years of life lost" and 12a for "of which x years to SPN, y to re
 - smraer.ado AER CI uses invgammap(|O-E|) which is not a proper CI when O<E (negative AER cells).
 - 28 deaths coded U07.1 (COVID-19) are codcat 0 "unknown"; consider a COVID row/footnote.
 - Multiple-cause: ICD-9 era (1993-2000) certificates carry fewer contributory causes than ICD-10.
+
+## 12d — years lost by decade over an observed age window (10 Dec 2026)
+`mort3-12d-rr-lyl-bydecade-observed.R`: years of life lost between ages 20 and 30/35 by decade of diagnosis
+(Aalen-Johansen areas, bootstrap CIs, B = 500; runs ~20 min). No projection, unlike the decade rows of the
+LEL tables. Outputs `table_lyl_bydecade_observed.csv`, `lyl_bydecade_observed_checks.txt`.
+Caveat: for 2000-06 only 259 survivors are under observation at age 35 (1,801 at age 30) and they were
+diagnosed as teenagers (mean age at diagnosis 14.0 v 6.3 in earlier decades); the 20-30 window is the safer one.
+The script sinks its log to OneDrive, which can time out on close; the full log is also on stdout.
