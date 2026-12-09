@@ -14,7 +14,6 @@ local cod allcauses
 use  "$temp/x-mort3-prepforstset" , clear
 stset dox, fail(`cod'==1) id(indexno) origin(dob) entry(doe) scale(365.25)
 
-
 //attained age 
 stsplit attage , at(0 20(10)60 110) after(time=dob)
 label var attage "attained age (categorical)"
