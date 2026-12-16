@@ -1,6 +1,6 @@
 /*========================================================================================
-TABLE 2: SIRs by SPN - creates table with SIRs for all separate SPNs in one 
-small table 
+TABLE 2: SMRs and AERs by cause of death - observed and expected deaths, SMR and AER
+for each cause in one table
 
 MODIFIED BY HAMA 
 - local cod updated to match circulatory subcategories and neoplasm/recur split - 
@@ -21,7 +21,7 @@ respiratory nervous digestive infection perinatal endocrine genitourinary mental
 
 
 *=========================================================================================
-* SIRs check CALCULATE SIRs MANUALLY FOR EACH SITE (RCR 11 Dec 2020)
+* CALCULATE OBSERVED, EXPECTED AND PERSON-YEARS FOR EACH CAUSE OF DEATH
 *=========================================================================================
 estimates clear
 

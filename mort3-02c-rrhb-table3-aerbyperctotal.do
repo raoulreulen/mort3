@@ -17,6 +17,8 @@ MODIFIED BY HAMA 26/08/26
   updated version of this do-file) --> CANT GET ANY RESULTS FOR THE P-VALUE --> Looks like it needs a package called rs.ado --> ASK RAOUL 
 Original table 3 do-file by Raoul untouched, this is a modified copy 
 
+Note: 16/12/26 rs.ado and rsadd.ado obtained from Raoul and used - now I can produce all the results. 
+
 ==============================================================================*/
 
 

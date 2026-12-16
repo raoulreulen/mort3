@@ -29,6 +29,8 @@ MODIFIED BY HAMA 26/08/26
 - added nested label formatting (circulatory subcategories, suicide under external)
 - NOTE: rs.ado not currently installed - AER trend p-values (ptraerstr) blank 
   until resolved with Raoul; SMR trend p-values unaffected
+  
+Note by Hama - 16/12/26 AER trend o-value now available because the function needed was installed. 
 
 Original table 5 do-file by Raoul untouched, this is a modified copy
 ==============================================================================*/
